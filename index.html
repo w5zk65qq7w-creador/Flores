@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>100 Mensajes para mi Diosa ✨</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background: #1a0f2e; /* Fondo oscuro Rapunzel */
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
+            touch-action: manipulation;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Linternas de fondo (Optimizadas) */
+        .lantern {
+            position: absolute;
+            width: 12px;
+            height: 18px;
+            background: #ffd700;
+            border-radius: 2px;
+            box-shadow: 0 0 8px #ffd700;
+            animation: float 15s infinite linear;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(105vh); }
+            100% { transform: translateY(-10vh); }
+        }
+
+        /* Contenedor de Rosas */
+        #screen-area {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .rosa-item {
+            position: absolute;
+            font-size: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: pop 0.4s ease-out forwards;
+            will-change: transform;
+        }
+
+        .frase-flotante {
+            background: rgba(255, 255, 255, 0.9);
+            color: #4b2c5e;
+            padding: 4px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+            white-space: nowrap;
+            margin-top: -5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        /* UI Superior */
+        #header {
+            position: relative;
+            z-index: 100;
+            text-align: center;
+            padding-top: 20px;
+            background: linear-gradient(to bottom, rgba(26,15,46,1), rgba(26,15,46,0));
+            width: 100%;
+            pointer-events: none;
+        }
+
+        #counter { font-size: 1.8rem; color: #ffd700; font-weight: bold; }
+
+        /* Botón Inferior */
+        .btn-container {
+            position: fixed;
+            bottom: 30px;
+            z-index: 1000;
+        }
+
+        .btn-magic {
+            background: #ffd700;
+            color: #4b2c5e;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255,215,0,0.5);
+        }
+
+        /* Final */
+        #final-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .final-card {
+            background: white;
+            color: #333;
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+            border: 5px solid #ffd700;
+            max-width: 400px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="header">
+        <div id="counter">0 / 100</div>
+    </div>
+
+    <div id="screen-area"></div>
+
+    <div class="btn-container">
+        <button class="btn-magic" id="btnMain" onclick="lanzarRosa()">¡Dime algo lindo! ✨</button>
+    </div>
+
+    <div id="final-overlay">
+        <div class="final-card">
+            <h2 style="color: #d63384;">🌹 Mis 100 motivos 🌹</h2>
+            <p style="font-size: 1.2rem; line-height: 1.5;">
+                "Yo sé que no te puedo dar flores pero al menos te puedo dar este mensajito y recordarte que eres una <b>diosa</b> y una <b>tesaaaaaa</b>. <br><br><b>Ti amo demasiado ❤️</b>"
+            </p>
+            <button class="btn-magic" style="position:static;" onclick="location.reload()">Recomenzar</button>
+        </div>
+    </div>
+
+    <script>
+        let count = 0;
+        const total = 100;
+        const screenArea = document.getElementById('screen-area');
+
+        // Generador de 100 frases (categorizadas para variedad)
+        const baseFrases = [
+            "Eres mi diosa", "La tesa más tesa", "Te amo infinito", "Eres pura magia",
+            "Brillas como el sol", "Mi lugar favorito", "Qué suerte tenerte", "Eres mi sueño",
+            "La mujer de mi vida", "Ojos hermosos", "Tu risa es música", "Mi paz total",
+            "Eres perfección", "Diosa total", "Imparable", "Mi orgullo", "Inteligente",
+            "Valiente", "Única", "Tesaaaaa", "Amo tu alma", "Mi mundo entero", "Eres luz",
+            "Gracias por existir", "Eres mi hogar", "Tan hermosa", "Radiante siempre",
+            "Mi motivación", "Eres mi todo", "Te admiro tanto"
+        ];
+
+        // Llenamos el resto para llegar a 100
+        const frases100 = [];
+        for(let i=1; i<=100; i++) {
+            let base = baseFrases[i % baseFrases.length];
+            frases100.push(`${base} #${i}`);
+        }
+
+        // Linternas Rapunzel
+        for(let i=0; i<15; i++) {
+            let l = document.createElement('div');
+            l.className = 'lantern';
+            l.style.left = Math.random() * 95 + 'vw';
+            l.style.animationDelay = Math.random() * 15 + 's';
+            document.body.appendChild(l);
+        }
+
+        function lanzarRosa() {
+            if (count >= total) return;
+
+            const rosaDiv = document.createElement('div');
+            rosaDiv.className = 'rosa-item';
+            
+            // Posición aleatoria por toda la pantalla
+            const x = Math.random() * 80 + 10; // Entre 10% y 90%
+            const y = Math.random() * 70 + 15; // Entre 15% y 85%
+
+            rosaDiv.style.left = x + 'vw';
+            rosaDiv.style.top = y + 'vh';
+            
+            // Alternar flores
+            const flores = ['🌹', '🌷', '🌸', '✨'];
+            const flor = flores[Math.floor(Math.random() * flores.length)];
+            
+            rosaDiv.innerHTML = `
+                <span>${flor}</span>
+                <div class="frase-flotante">${frases100[count]}</div>
+            `;
+
+            screenArea.appendChild(rosaDiv);
+            
+            count++;
+            document.getElementById('counter').innerText = `${count} / 100`;
+
+            if (count === total) {
+                setTimeout(() => {
+                    document.getElementById('final-overlay').style.display = 'flex';
+                }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>
